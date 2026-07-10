@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParaPapa Premium</title>
+    <style>
+        :root { 
+            --bg: #050505; 
+            --primary: #00f2ff; 
+            --secondary: #8a2be2; 
+            --card-bg: rgba(255,255,255,0.08); 
+        }
+        body { background: var(--bg); color: #fff; margin: 0; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; min-height: 100vh; overflow: hidden; }
+        #app { width: 100%; max-width: 480px; position: relative; background: #0a0a0a; height: 100vh; display: none; }
+        .page { display: none; padding: 25px; height: 100%; overflow-y: auto; }
+        .active { display: block; }
+
+        #splash { 
+            position: fixed; inset: 0; background: var(--bg); display: flex; 
+            flex-direction: column; justify-content: center; align-items: center; 
+            z-index: 999; transition: 1s; 
+        }
+        .logo-main { 
+            font-size: 3.5rem; font-weight: 900; 
+            background: linear-gradient(to right, var(--primary), var(--secondary)); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+        }
+
+        .gradient-header { 
+            background: linear-gradient(to right, var(--primary), var(--secondary)); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            font-weight: 900; 
+            text-transform: uppercase;
+            text-align: center;
+            display: block;
+            margin: 10px 0;
+            font-size: 1.4rem;
+        }
+
+        button { width: 100%; padding: 15px; margin-top: 10px; border-radius: 12px; border: none; background: var(--card-bg); color: white; cursor: pointer; transition: 0.3s; }
+        button:hover { background: var(--secondary); }
+        input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #333; background: #111; color: white; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<div id="splash">
+    <h1 class="logo-main">ParaPapa</h1>
+    <p style="color: #888;">Paran her zaman seninle</p>
+</div>
+
+<div id="app">
+    <!-- ANA SAYFA -->
+    <div id="home" class="page active">
+        <h2>ParaPapa'ya Hoş Geldiniz</h2>
+        <span class="gradient-header">PARANIZ BURADA GÜVENDE</span>
+        
+        <button onclick="show('addCard')">Yeni Kart Ekle</button>
+        <button onclick="show('viewCards')">Kartlarım (Şifreli)</button>
+        <button onclick="show('info')">Uygulama Bilgileri</button>
+    </div>
+
+    <!-- KART EKLE -->
+    <div id="addCard" class="page">
+        <h3>Kart Detayları</h3>
+        <input type="text" id="cName" placeholder="Kart İsmi">
+        <input type="text" id="cNum" placeholder="Kart Numarası">
+        <input type="password" id="cPin" placeholder="Kart Şifresi">
+        <input type="text" id="cCvv" placeholder="CVV">
+        <button onclick="saveCard()">Kartı Kaydet</button>
+        <button onclick="show('home')">Geri</button>
+    </div>
+
+    <!-- ŞİFRELİ GÖRÜNTÜLEME -->
+    <div id="viewCards" class="page">
+        <h3>Güvenli Alan</h3>
+        <input type="password" id="passInput">
+        <div id="cardList" style="margin-top:20px;"></div>
+        <button onclick="checkPass()">Giriş Yap</button>
+        <button onclick="show('home')">Geri</button>
+    </div>
+
+    <!-- UYGULAMA BİLGİLERİ -->
+    <div id="info" class="page">
+        <h3>Uygulama Bilgileri</h3>
+        <p>Versiyon: 2.0.4 Premium</p>
+        <button onclick="show('home')">Geri</button>
+    </div>
+</div>
+
+<script>
+    let myCards = [];
+
+    setTimeout(() => { 
+        document.getElementById('splash').style.opacity = '0'; 
+        setTimeout(() => {
+            document.getElementById('splash').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+        }, 1000); 
+    }, 2000);
+
+    function show(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function saveCard() {
+        let card = {
+            name: document.getElementById('cName').value,
+            num: document.getElementById('cNum').value,
+            pin: document.getElementById('cPin').value,
+            cvv: document.getElementById('cCvv').value,
+            balance: (Math.random() * 49000 + 1000).toFixed(2) // Gerçekçi bakiye
+        };
+        if(card.name && card.num && card.pin && card.cvv) {
+            myCards.push(card);
+            alert("Kartınız başarıyla kaydedildi!");
+            document.getElementById('cName').value = '';
+            document.getElementById('cNum').value = '';
+            document.getElementById('cPin').value = '';
+            document.getElementById('cCvv').value = '';
+            show('home');
+        } else {
+            alert("Lütfen tüm alanları doldurun.");
+        }
+    }
+
+    function checkPass() {
+        if(document.getElementById('passInput').value === "hasan") {
+            let html = "";
+            myCards.forEach(c => {
+                html += `<div style="background:var(--card-bg); padding:15px; margin-bottom:15px; border-radius:15px; text-align: center;">
+                    <div style="font-size:1.1rem; margin-bottom:5px;"><strong>${c.name}</strong></div>
+                    <div>Kart No: ${c.num}</div>
+                    <div>Şifre: ${c.pin} | CVV: ${c.cvv}</div>
+                    <span class="gradient-header">BAKİYE: ${c.balance} TL</span>
+                </div>`;
+            });
+            document.getElementById('cardList').innerHTML = html || "Henüz kart eklenmemiş.";
+        } else {
+            alert("Hatalı Şifre!");
+        }
+    }
+</script>
+
+</body>
+  </html>
+  
